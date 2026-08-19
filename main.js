@@ -46,6 +46,7 @@
     '(prefers-reduced-motion: reduce)'
   ).matches;
 
+  // Expose for use in both scroll-reveal and particles blocks
   if (!prefersReducedMotion && 'IntersectionObserver' in window) {
     const revealEls = document.querySelectorAll(
       '.section-title, .section-body, .artemia-text > *, ' +
@@ -111,7 +112,10 @@
         for (let i = 0; i < COUNT; i++) particles.push(createParticle());
       }
 
+      let rafId = null;
+
       function draw() {
+        if (!canvas.isConnected) return;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         particles.forEach(p => {
           ctx.beginPath();
@@ -127,11 +131,11 @@
           if (p.x > canvas.width + 4) p.x = -4;
         });
 
-        requestAnimationFrame(draw);
+        rafId = requestAnimationFrame(draw);
       }
 
       init();
-      draw();
+      rafId = requestAnimationFrame(draw);
 
       window.addEventListener('resize', init, { passive: true });
     }
